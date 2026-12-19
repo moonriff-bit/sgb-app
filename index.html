@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>생기부 작성 도우미</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#141414,#f3eeea);--mute:light-dark(#5c5c5c,#b3aaa4);--line:light-dark(#dcdcdc,#3a302b);--soft:light-dark(#f5f3f1,#1e1714);--acc:#ff4a1c;--acc-ink:#ffffff;--ok:light-dark(#11703a,#5fd48f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+textarea{resize:vertical;line-height:1.6}
+input:focus,select:focus,textarea:focus,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);font-weight:700;cursor:pointer}
+button:hover{background:var(--soft)}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+button.pri:hover{filter:brightness(1.05)}
+button.ghost{border-color:var(--line);font-weight:500}
+button:disabled{opacity:.5;cursor:wait}
+label{font-weight:700;font-size:14px;display:block;margin-bottom:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--ink);color:var(--bg)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:14px}
+header h1{font-size:22px;font-weight:900}
+header h1 b{color:var(--acc)}
+header .acct{display:flex;align-items:center;gap:10px;font-size:15px}
+header button{border-color:var(--bg);color:var(--bg);background:transparent;min-height:38px}
+header button:hover{background:#ffffff22}
+.hero{background:var(--acc);color:#fff}
+.hero .wrap{padding-block:22px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:end}
+.hero h2{font-size:clamp(28px,4.4vw,46px);font-weight:900;line-height:1.05}
+.hero p{margin:8px 0 0;font-size:16px;opacity:.95}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+.pick input,.pick select{border-color:#fff;background:#fff;color:#141414;font-weight:700;font-size:18px}
+.pick label{color:#fff}
+.pick .nav{display:flex;gap:6px}
+.pick .nav button{border-color:#fff;color:#fff;background:transparent;min-width:44px;padding:0 10px}
+.filebar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:14px}
+.filebar .btnfile{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1.5px solid #fff;border-radius:8px;font-weight:700;cursor:pointer}
+.filebar .btnfile:focus-within{outline:3px solid #fff}
+.filebar input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.filebar a{color:#fff}
+section{padding-block:26px;border-bottom:1px solid var(--line)}
+section>.wrap>h3,.sec-h{font-size:22px;font-weight:900;margin-bottom:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sec-h small{font-size:14px;font-weight:500;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
+.ai{background:var(--soft);border-radius:12px;padding:16px;display:grid;gap:12px;align-content:start}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{margin:0;min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;font-weight:700;cursor:pointer;background:var(--bg)}
+.seg input:checked+label{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg input:focus-visible+label{outline:3px solid var(--acc)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>input{flex:1 1 200px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{border:1.5px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px;align-content:start;background:var(--bg)}
+.card h4{margin:0;font-size:20px;font-weight:900;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h4 span{font-size:13px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:6px;padding:2px 8px}
+.lv .seg label{min-width:56px;justify-content:center}
+.lv .seg input[value="상"]:checked+label{background:var(--acc);border-color:var(--acc);color:#fff}
+details{border-top:1px dashed var(--line);padding-top:8px}
+summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px;display:flex;align-items:center}
+.out{border-color:var(--ink);min-height:200px}
+.cnt{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cnt b.over{color:var(--acc)}
+.lim{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.lim input{width:84px;padding:4px 8px;font-size:14px}
+.cardbtns{display:flex;gap:6px;flex-wrap:wrap}
+.cardbtns button{flex:1 1 auto;min-height:40px;font-size:14px}
+.go{position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:2px solid var(--ink)}
+.go .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-block:12px}
+.go .who{font-weight:900;font-size:18px;margin-right:auto}
+.go label{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500}
+.go input[type=checkbox]{width:20px;height:20px}
+.manual{display:none;background:var(--soft);border-radius:12px;padding:16px;gap:10px;margin-top:16px}
+.manual.on{display:grid}
+.manual a{color:var(--ink);font-weight:700}
+.tablebox{overflow-x:auto;border:1.5px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft);white-space:nowrap}
+td.txt{min-width:200px;max-width:360px}
+td.txt div{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+td.when{white-space:nowrap;color:var(--mute);font-size:13px}
+td .x{min-height:34px;padding:0 10px;font-size:13px}
+.recbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.recbar .fileinfo{font-size:14px;color:var(--mute);margin-left:auto}
+.recbar .fileinfo b{color:var(--ok)}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.overlay{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:50;padding:16px}
+.overlay.on{display:grid}
+.dialog{background:var(--bg);border-radius:14px;padding:24px;width:min(460px,100%);display:grid;gap:14px;max-height:90vh;overflow:auto}
+.dialog h3{font-size:24px;font-weight:900}
+.acclist{display:grid;gap:8px}
+.acclist button{justify-content:space-between;display:flex;align-items:center;text-align:left}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;z-index:60;max-width:min(560px,92vw);font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.toast.err{background:var(--acc);color:#fff}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes r{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}.toast{transition:none}}
+@media(max-width:1000px){.acts{grid-template-columns:minmax(0,1fr)}.grid2,.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pick .nav{grid-column:1/-1}.pick .nav button{flex:1}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:6.5em;max-width:none}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6em;font-weight:700}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <h1>생기부 <b>작성</b> 도우미</h1>
+  <div class="acct"><span id="acctName">로그인 필요</span><button id="btnSwitch" type="button">계정 바꾸기</button></div>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <div>
+    <h2>학생을 고르고, 자료를 넣고, 생성하세요.</h2>
+    <p>자율 · 진로 · 행발 특기사항을 수준(상·중·하)에 맞춰 작성하고, 결과는 엑셀에 한 줄씩 누적됩니다.</p>
+  </div>
+  <div>
+    <div class="pick">
+      <div><label for="selNo">학번</label><select id="selNo"><option value="">명단을 먼저 올려 주세요</option></select></div>
+      <div><label for="stuName">이름</label><input id="stuName" readonly placeholder="자동 입력"></div>
+      <div class="nav"><button id="prevStu" type="button" aria-label="이전 학생">◀</button><button id="nextStu" type="button" aria-label="다음 학생">▶</button></div>
+    </div>
+    <div class="filebar">
+      <label class="btnfile" for="stuFile" style="margin:0">학생 명단 올리기 (엑셀·CSV)<input type="file" id="stuFile" accept=".xlsx,.xls,.csv"></label>
+      <span id="stuInfo">학번·이름 두 열이 있는 파일</span>
+      <a href="#" id="dlTemplate">명단 양식 받기</a>
+    </div>
+  </div>
+</div></div>
+
+<section><div class="wrap">
+  <h3 class="sec-h">공통 프롬프트 <small>모든 활동 생성에 공통으로 들어갑니다 · 계정에 자동 저장</small></h3>
+  <div class="grid2">
+    <div>
+      <label for="pCommon">공통 지침</label>
+      <textarea id="pCommon" rows="11"></textarea>
+      <details>
+        <summary>수준별 서술 기준 (상 · 중 · 하) 편집</summary>
+        <div style="display:grid;gap:10px;margin-top:8px">
+          <div><label for="lvH">상</label><textarea id="lvH" rows="3"></textarea></div>
+          <div><label for="lvM">중</label><textarea id="lvM" rows="3"></textarea></div>
+          <div><label for="lvL">하</label><textarea id="lvL" rows="3"></textarea></div>
+        </div>
+      </details>
+    </div>
+    <div class="ai">
+      <div>
+        <label>사용할 AI</label>
+        <div class="seg" id="provSeg">
+          <input type="radio" name="prov" id="pv-claude" value="claude"><label for="pv-claude">Claude</label>
+          <input type="radio" name="prov" id="pv-openai" value="openai"><label for="pv-openai">ChatGPT</label>
+          <input type="radio" name="prov" id="pv-gemini" value="gemini"><label for="pv-gemini">Gemini</label>
+          <input type="radio" name="prov" id="pv-manual" value="manual"><label for="pv-manual">API 없이 (복사·붙여넣기)</label>
+        </div>
+      </div>
+      <div id="apiBox" style="display:grid;gap:12px">
+        <div>
+          <label for="model">모델</label>
+          <div class="row"><input id="model" list="modelList" autocomplete="off"><datalist id="modelList"></datalist><button type="button" class="ghost" id="btnModels">목록 불러오기</button></div>
+        </div>
+        <div>
+          <label for="apiKey" id="apiKeyLbl">API 키</label>
+          <input id="apiKey" type="password" autocomplete="off" placeholder="sk-...">
+          <label style="display:flex;gap:8px;align-items:center;font-weight:500;margin-top:8px"><input type="checkbox" id="saveKey" style="width:20px;height:20px">이 브라우저에 키 저장 (공용 PC에서는 끄세요)</label>
+          <p class="hint" id="keyHint"></p>
+        </div>
+      </div>
+      <div id="manualHint" class="hint" style="display:none;font-size:14px">API 키 없이 Claude·ChatGPT·Gemini 채팅 화면을 쓰는 방식입니다. 아래 <b>‘프롬프트 복사’</b>를 누른 뒤 채팅창에 붙여넣고, 받은 답을 다시 붙여넣으면 자율·진로·행발 칸에 자동으로 나뉘어 들어갑니다.</div>
+      <p class="hint">학생 이름·학번은 AI에 보내지 않습니다. 활동 자료에도 실명·개인정보는 넣지 마세요.</p>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h3 class="sec-h">활동별 자료와 프롬프트 <small>자료가 있는 활동만 생성됩니다</small></h3>
+  <div class="acts" id="acts"></div>
+
+  <div class="manual" id="manualBox">
+    <div class="row" style="justify-content:space-between">
+      <b>API 없이 쓰기</b>
+      <span class="row" style="gap:14px;font-size:14px">
+        <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude 열기</a>
+        <a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT 열기</a>
+        <a href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini 열기</a>
+      </span>
+    </div>
+    <div class="row"><button type="button" class="pri" id="btnCopyAll">① 세 활동 프롬프트 한 번에 복사</button><span class="hint">채팅창에 붙여넣고 보내세요.</span></div>
+    <label for="pasteBack" style="margin:0">② AI의 답을 여기에 붙여넣기</label>
+    <textarea id="pasteBack" rows="6" placeholder="### 자율&#10;...&#10;### 진로&#10;...&#10;### 행발&#10;..."></textarea>
+    <div class="row"><button type="button" id="btnSplit">③ 칸에 나눠 넣기</button></div>
+  </div>
+</div></section>
+
+<section id="recSec"><div class="wrap">
+  <h3 class="sec-h">누적 기록 <small id="recCount"></small></h3>
+  <div class="recbar">
+    <button type="button" class="pri" id="btnDownload">엑셀 다운로드</button>
+    <button type="button" id="btnLink">기존 엑셀 파일에 이어쓰기</button>
+    <button type="button" class="ghost" id="btnNewFile">새 엑셀 파일 만들어 연결</button>
+    <label class="btnfile ghost" for="impFile" style="margin:0;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:8px;cursor:pointer">엑셀에서 기록 가져오기<input type="file" id="impFile" accept=".xlsx,.xls" style="position:absolute;width:1px;height:1px;opacity:0"></label>
+    <span class="fileinfo" id="fileInfo"></span>
+  </div>
+  <div class="tablebox"><table class="stack" id="recTable">
+    <thead><tr><th>#</th><th>학번</th><th>이름</th><th>자율</th><th>진로</th><th>행발</th><th>저장일시</th><th></th></tr></thead>
+    <tbody id="recBody"></tbody>
+  </table></div>
+  <p class="hint">같은 학생을 다시 저장해도 기존 줄을 덮어쓰지 않고 아래에 새 줄로 추가됩니다. ‘기존 엑셀 파일에 이어쓰기’ 또는 ‘새 엑셀 파일 만들어 연결’(크롬·엣지)을 쓰면 저장할 때마다 그 파일 맨 아래에 바로 한 줄씩 쌓입니다.</p>
+
+  <details style="margin-top:18px">
+    <summary>계정 데이터 백업 · 다른 컴퓨터로 옮기기</summary>
+    <div class="row" style="margin-top:8px">
+      <button type="button" class="ghost" id="btnExport">계정 백업 파일 받기</button>
+      <label class="ghost" for="impAcct" style="margin:0;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:8px;cursor:pointer">백업 파일로 복원<input type="file" id="impAcct" accept=".json" style="position:absolute;width:1px;height:1px;opacity:0"></label>
+      <button type="button" class="ghost" id="btnClearRec">누적 기록 비우기</button>
+    </div>
+    <p class="hint">계정·프롬프트·명단·기록은 이 브라우저에 저장됩니다. 다른 컴퓨터에서는 백업 파일로 복원하세요. (API 키는 백업에 포함되지 않습니다.)</p>
+  </details>
+</div></section>
+
+<div class="go"><div class="wrap">
+  <span class="who" id="who">학생을 선택하세요</span>
+  <label><input type="checkbox" id="autoSave">생성 후 자동으로 기록 추가</label>
+  <button type="button" id="btnSave">기록에 추가</button>
+  <button type="button" class="pri" id="btnGenAll">자율·진로·행발 생성</button>
+</div></div>
+
+<div class="overlay" id="login"><div class="dialog">
+  <h3>계정 선택</h3>
+  <p class="hint" style="margin:0">프롬프트와 명단, 기록이 계정별로 따로 저장됩니다.</p>
+  <div class="acclist" id="accList"></div>
+  <div id="pinBox" style="display:none;gap:8px">
+    <label for="pinIn" id="pinLbl">비밀번호</label>
+    <input id="pinIn" type="password" inputmode="numeric" autocomplete="off">
+    <div class="row"><button type="button" class="pri" id="pinOk">들어가기</button><button type="button" class="ghost" id="pinCancel">취소</button></div>
+  </div>
+  <details id="newAcc">
+    <summary>새 계정 만들기</summary>
+    <div style="display:grid;gap:10px;margin-top:8px">
+      <div><label for="newName">계정 이름</label><input id="newName" placeholder="예: 2학년 3반 김선생"></div>
+      <div><label for="newPin">비밀번호 (선택)</label><input id="newPin" type="password" autocomplete="new-password" placeholder="비워 두면 비밀번호 없이 사용"></div>
+      <button type="button" class="pri" id="btnCreate">만들고 시작하기</button>
+    </div>
+  </details>
+</div></div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+{
+/* ---------- 기본값 ---------- */
+const ACTS=[
+  {k:'auto',t:'자율활동',s:'자율',lim:500,ph:'예) 학급 자치회 부회장. 학급 규칙 개정 토론 진행, 환경 캠페인 기획(포스터 12장 제작), 친구 갈등 중재...'},
+  {k:'career',t:'진로활동',s:'진로',lim:700,ph:'예) 희망 진로: 생명공학 연구원. 진로 탐색 보고서 ‘CRISPR와 윤리’, 대학 연계 실험 캠프 참여, 관련 도서 읽고 발표...'},
+  {k:'behavior',t:'행동특성 및 종합의견',s:'행발',lim:300,ph:'예) 수업 태도 성실, 모둠 활동에서 의견 조율을 잘함. 1학기에 비해 발표 자신감 향상. 청소 당번을 자발적으로 맡음...'}
+];
+const DEF={
+  common:`당신은 대한민국 고등학교 학교생활기록부 기재 요령을 잘 아는 담임교사입니다.
+- 교사가 관찰한 사실처럼 3인칭 관찰자 시점으로 서술합니다.
+- 문장은 '~함', '~임', '~보임', '~돋보임'과 같은 명사형 종결어미로 끝냅니다.
+- 주어진 자료에 없는 활동·수치·성과를 지어내지 않습니다.
+- 활동 과정 → 역할과 노력 → 배우고 성장한 점이 드러나도록 구체적으로 씁니다.
+- 학생 이름, 교외 수상, 공인어학시험, 부모 직업, 특정 대학명·기관명·상호명, 논문 등 기재 금지 사항은 쓰지 않습니다.
+- 과장되거나 상투적인 칭찬은 피하고, 부정적인 내용은 성장 가능성 중심으로 표현합니다.
+- 영문 약어나 특수문자는 가급적 피하고 한 문단으로 씁니다.`,
+  auto:`자율·자치활동 특기사항을 작성합니다. 학급·학교 공동체 안에서 맡은 역할, 자치 활동 참여, 문제 해결 과정과 협력, 공동체 의식과 리더십이 드러나도록 써 주세요.`,
+  career:`진로활동 특기사항을 작성합니다. 학생의 진로 관심 분야와 그 계기, 진로 탐색 활동의 과정과 깊이, 탐구를 통해 생긴 질문과 확장, 진로 역량의 성장이 이어지도록 써 주세요.`,
+  behavior:`행동특성 및 종합의견을 작성합니다. 1년간 관찰한 학생의 인성(배려·나눔·협력·책임), 학습 태도, 교우 관계, 변화와 성장을 종합하여 학생의 고유한 모습이 드러나도록 써 주세요.`,
+  lv:{
+    '상':'활동을 주도적으로 기획·실행하고 뛰어난 성과를 냄. 구체적 사례를 2~3개 들어 탁월성·주도성·깊이 있는 성장을 분명히 드러내고, 분량 제한에 가깝게 풍부하게 서술.',
+    '중':'활동에 성실하게 참여하고 맡은 역할을 충실히 해냄. 의미 있는 사례 1~2개를 중심으로 참여 과정과 배운 점을 균형 있게 서술하며, 지나친 과장은 피함.',
+    '하':'참여 사실과 관찰된 태도를 중심으로 간결하게 서술. 부족한 점은 쓰지 않고 작은 노력과 긍정적 변화, 앞으로의 성장 가능성에 초점을 맞춤. 분량은 제한의 절반 정도.'
+  },
+  models:{claude:'claude-opus-5-5',openai:'gpt-5-mini',gemini:'gemini-2.5-flash'}
+};
+const SUGGEST={
+  claude:['claude-opus-5-5','claude-sonnet-5-5','claude-haiku-5-5'],
+  openai:['gpt-5','gpt-5-mini','gpt-4.1'],
+  gemini:['gemini-2.5-pro','gemini-2.5-flash','gemini-2.5-flash-lite']
+};
+const KEYINFO={
+  claude:['Claude API 키','sk-ant-...','console.anthropic.com → API Keys에서 발급 (Claude.ai 구독과 별도, 사용량 과금)'],
+  openai:['OpenAI API 키','sk-...','platform.openai.com → API keys에서 발급 (ChatGPT 구독과 별도, 사용량 과금)'],
+  gemini:['Gemini API 키','AIza...','aistudio.google.com → Get API key에서 발급 (무료 사용량 있음)']
+};
+const HEAD=['학번','이름','자율활동','진로활동','행동특성 및 종합의견','저장일시'];
+
+/* ---------- 유틸 ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('브라우저 저장 공간에 저장하지 못했습니다: '+e.message,true)}}};
+let tt;function toast(m,err){const t=$('toast');t.textContent=m;t.className='toast on'+(err?' err':'');clearTimeout(tt);tt=setTimeout(()=>t.className='toast',err?6000:2600)}
+const neisBytes=s=>{let n=0;for(const ch of s){const c=ch.codePointAt(0);n+=ch==='\n'?2:c<128?1:3}return n};
+const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
+const today=()=>now().slice(0,10).replace(/-/g,'');
+async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sgb:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{let h=5381;for(const c of 'sgb:'+s)h=(h*33^c.charCodeAt(0))>>>0;return 'w'+h}}
+function download(data,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+function needXLSX(){if(!window.XLSX){toast('엑셀 기능을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침하세요.',true);return false}return true}
+
+/* ---------- 계정 ---------- */
+let accounts=ls.get('sgb.accounts',[]);
+let A=null, acctId=null;
+function blankAcct(){return{prompts:{common:DEF.common,auto:DEF.auto,career:DEF.career,behavior:DEF.behavior},levels:{...DEF.lv},limits:Object.fromEntries(ACTS.map(a=>[a.k,a.lim])),provider:'claude',models:{...DEF.models},students:[],records:[],drafts:{},autoSave:true,current:''}}
+function fill(o,d){for(const k in d){if(o[k]==null)o[k]=d[k];else if(typeof d[k]==='object'&&!Array.isArray(d[k]))fill(o[k],d[k])}return o}
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,300)}
+function saveNow(){clearTimeout(saveT);if(acctId)ls.set('sgb.acct.'+acctId,A)}
+addEventListener('beforeunload',saveNow);
+
+let pending=null;
+function showLogin(){
+  accounts=ls.get('sgb.accounts',[]);
+  $('accList').innerHTML=accounts.length?accounts.map(a=>`<button type="button" data-id="${esc(a.id)}"><span>${esc(a.name)}</span><small>${a.pin?'🔒':''}</small></button>`).join(''):'<p class="hint">아직 계정이 없습니다. 아래에서 만들어 주세요.</p>';
+  $('pinBox').style.display='none';$('newAcc').open=!accounts.length;
+  $('login').classList.add('on');
+}
+$('accList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=accounts.find(x=>x.id===b.dataset.id);if(!a)return;
+  if(a.pin){pending=a;$('pinLbl').textContent=a.name+' 비밀번호';$('pinBox').style.display='grid';$('pinIn').value='';$('pinIn').focus()}else enter(a)});
+$('pinOk').onclick=async()=>{if(!pending)return;if(await sha($('pinIn').value)===pending.pin)enter(pending);else toast('비밀번호가 맞지 않습니다.',true)};
+$('pinIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('pinOk').click()});
+$('pinCancel').onclick=()=>{pending=null;$('pinBox').style.display='none'};
+$('btnCreate').onclick=async()=>{const name=$('newName').value.trim();if(!name)return toast('계정 이름을 입력하세요.',true);
+  if(accounts.some(a=>a.name===name))return toast('같은 이름의 계정이 있습니다.',true);
+  const a={id:'a'+Date.now().toString(36),name,pin:$('newPin').value?await sha($('newPin').value):''};
+  accounts.push(a);ls.set('sgb.accounts',accounts);ls.set('sgb.acct.'+a.id,blankAcct());$('newName').value=$('newPin').value='';enter(a)};
+$('btnSwitch').onclick=()=>{saveNow();sessionStorage.removeItem('sgb.session');showLogin()};
+function enter(a){acctId=a.id;A=fill(ls.get('sgb.acct.'+a.id,null)||blankAcct(),blankAcct());sessionStorage.setItem('sgb.session',a.id);$('login').classList.remove('on');$('acctName').textContent=a.name;pending=null;loadUI();loadHandle()}
+
+/* ---------- 활동 카드 ---------- */
+$('acts').innerHTML=ACTS.map(a=>`
+<div class="card" id="card-${a.k}">
+  <h4>${a.t}<span>${a.s}</span></h4>
+  <div class="lv"><label>활동 수준</label><div class="seg">${['상','중','하'].map(l=>`<input type="radio" name="lv-${a.k}" id="lv-${a.k}-${l}" value="${l}"><label for="lv-${a.k}-${l}">${l}</label>`).join('')}</div></div>
+  <div><label for="mat-${a.k}">활동 자료</label><textarea id="mat-${a.k}" rows="7" placeholder="${esc(a.ph)}"></textarea></div>
+  <details><summary>${a.s} 프롬프트 (계정에 저장)</summary><textarea id="pr-${a.k}" rows="5" style="margin-top:6px"></textarea></details>
+  <div><label for="out-${a.k}">생성 결과 (직접 고칠 수 있음)</label><textarea id="out-${a.k}" class="out" rows="8"></textarea>
+    <div class="cnt"><span id="cnt-${a.k}"></span><span class="lim">최대 <input type="number" id="lim-${a.k}" min="50" max="3000" step="10"> 자</span></div></div>
+  <div class="cardbtns"><button type="button" class="ghost" data-gen="${a.k}">${a.s}만 생성</button><button type="button" class="ghost" data-copy="${a.k}">프롬프트 복사</button></div>
+</div>`).join('');
+
+function draft(){if(!A.current)return null;return A.drafts[A.current]??=Object.fromEntries(ACTS.map(a=>[a.k,{mat:'',lv:'중',out:''}]))}
+function count(k){const s=$('out-'+k).value,lim=+$('lim-'+k).value||0;$('cnt-'+k).innerHTML=`공백 포함 <b class="${lim&&[...s].length>lim?'over':''}">${[...s].length}</b>자 · ${neisBytes(s)}바이트`}
+
+function loadUI(){
+  $('pCommon').value=A.prompts.common;$('lvH').value=A.levels['상'];$('lvM').value=A.levels['중'];$('lvL').value=A.levels['하'];
+  ACTS.forEach(a=>{$('pr-'+a.k).value=A.prompts[a.k];$('lim-'+a.k).value=A.limits[a.k]});
+  $('pv-'+A.provider).checked=true;$('autoSave').checked=!!A.autoSave;
+  providerUI();renderStudents();showStudent();renderRecords();fileInfo();
+}
+function showStudent(){
+  const s=A.students.find(x=>x.no===A.current);
+  $('selNo').value=s?s.no:'';$('stuName').value=s?s.name:'';
+  $('who').textContent=s?`${s.no} ${s.name}`:'학생을 선택하세요';
+  const d=draft();
+  ACTS.forEach(a=>{const x=d?.[a.k]||{mat:'',lv:'중',out:''};$('mat-'+a.k).value=x.mat;$('out-'+a.k).value=x.out;$(`lv-${a.k}-${x.lv||'중'}`).checked=true;count(a.k)});
+}
+
+/* 입력 → 저장 */
+document.addEventListener('input',e=>{
+  const id=e.target.id;if(!A)return;
+  if(id==='pCommon')A.prompts.common=e.target.value;
+  else if(id==='lvH')A.levels['상']=e.target.value;else if(id==='lvM')A.levels['중']=e.target.value;else if(id==='lvL')A.levels['하']=e.target.value;
+  else if(/^pr-/.test(id))A.prompts[id.slice(3)]=e.target.value;
+  else if(/^lim-/.test(id)){A.limits[id.slice(4)]=+e.target.value||0;count(id.slice(4))}
+  else if(/^(mat|out)-/.test(id)){const d=draft();const [f,k]=id.split('-');if(!d){if(f==='mat')toast('먼저 학번을 선택하세요.',true);return}d[k][f]=e.target.value;if(f==='out')count(k)}
+  else if(id==='model'){A.models[A.provider]=e.target.value.trim()}
+  else if(id==='apiKey'){if($('saveKey').checked)storeKey()}
+  else return;
+  save();
+});
+document.addEventListener('change',e=>{if(!A)return;const t=e.target;
+  if(/^lv-/.test(t.name)){const d=draft();if(d){d[t.name.slice(3)].lv=t.value;save()}}
+  else if(t.name==='prov'){A.provider=t.value;providerUI();save()}
+  else if(t.id==='autoSave'){A.autoSave=t.checked;save()}
+  else if(t.id==='saveKey'){if(t.checked)storeKey();else{const k=ls.get('sgb.keys.'+acctId,{});delete k[A.provider];ls.set('sgb.keys.'+acctId,k)}}
+});
+
+/* ---------- AI 설정 ---------- */
+function keys(){return ls.get('sgb.keys.'+acctId,{})}
+function storeKey(){const k=keys();k[A.provider]=$('apiKey').value.trim();ls.set('sgb.keys.'+acctId,k)}
+const memKeys={};
+$('apiKey').addEventListener('input',()=>{memKeys[A.provider]=$('apiKey').value.trim()});
+function curKey(){return ($('apiKey').value||'').trim()}
+function providerUI(){
+  const p=A.provider,man=p==='manual';
+  $('apiBox').style.display=man?'none':'grid';$('manualHint').style.display=man?'block':'none';$('manualBox').classList.toggle('on',man);
+  $('btnGenAll').textContent=man?'붙여넣은 결과로 진행':'자율·진로·행발 생성';$('btnGenAll').style.display=man?'none':'';
+  document.querySelectorAll('[data-gen]').forEach(b=>b.style.display=man?'none':'');
+  if(man)return;
+  const [lbl,ph,hint]=KEYINFO[p];$('apiKeyLbl').textContent=lbl;$('apiKey').placeholder=ph;$('keyHint').textContent=hint;
+  $('model').value=A.models[p]||DEF.models[p];
+  $('modelList').innerHTML=SUGGEST[p].map(m=>`<option value="${esc(m)}">`).join('');
+  const k=keys();$('saveKey').checked=!!k[p];$('apiKey').value=k[p]||memKeys[p]||'';
+}
+
+/* ---------- 프롬프트 조립 ---------- */
+function systemPrompt(){return `${A.prompts.common}
+
+[출력 규칙]
+- 특기사항 본문만 출력하세요. 제목, 머리말, 설명, 따옴표, 마크다운 기호를 붙이지 마세요.
+- 학생의 이름이나 학번을 쓰지 마세요.`}
+function actPrompt(k,d){const a=ACTS.find(x=>x.k===k),lv=d[k].lv||'중',lim=A.limits[k];
+  return `[작성 영역] ${a.t}
+
+[영역별 지침]
+${A.prompts[k]}
+
+[학생 활동 수준: ${lv}]
+${A.levels[lv]}
+
+[분량] 공백 포함 ${lim}자 이내 (NEIS 기준 약 ${lim*3}바이트 이내)
+
+[학생 활동 자료]
+${d[k].mat.trim()}`}
+function manualPrompt(d,only){
+  const list=ACTS.filter(a=>(only?a.k===only:true)&&d[a.k].mat.trim());
+  if(!list.length)return '';
+  return `${systemPrompt()}
+
+아래 ${list.length}개 영역의 특기사항을 각각 작성하세요.
+반드시 아래 형식 그대로, 영역 제목 줄과 본문만 출력하세요.
+${list.map(a=>`### ${a.s}\n(본문)`).join('\n')}
+
+${list.map(a=>'==========\n'+actPrompt(a.k,d)).join('\n\n')}`}
+
+/* ---------- AI 호출 ---------- */
+async function callAI(system,user){
+  const p=A.provider,key=curKey(),model=($('model').value||'').trim();
+  if(!key)throw new Error('API 키를 입력하세요.');if(!model)throw new Error('모델을 입력하세요.');
+  let r,j;
+  if(p==='claude'){
+    const h={'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};
+    const body={model,max_tokens:16000,system,messages:[{role:'user',content:user}]};
+    if(/^claude-(opus-5-5|sonnet-5-5|fable-5-[12]|opus-5$)/.test(model)){h['anthropic-beta']='server-side-fallback-2026-07-01';body.fallbacks='default'}
+    r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:h,body:JSON.stringify(body)});
+    j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));
+    if(j.stop_reason==='refusal')throw new Error('AI가 이 요청을 거절했습니다. 자료 표현을 바꿔 다시 시도하세요.');
+    return (j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim();
+  }
+  if(p==='openai'){
+    r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+key},body:JSON.stringify({model,messages:[{role:'system',content:system},{role:'user',content:user}]})});
+    j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));
+    return (j.choices?.[0]?.message?.content||'').trim();
+  }
+  if(p==='gemini'){
+    r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text:user}]}]})});
+    j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error?.message||('HTTP '+r.status));
+    const c=j.candidates?.[0];if(!c?.content)throw new Error('응답이 비어 있습니다 ('+(c?.finishReason||j.promptFeedback?.blockReason||'알 수 없음')+').');
+    return c.content.parts.filter(x=>!x.thought&&x.text).map(x=>x.text).join('').trim();
+  }
+}
+$('btnModels').onclick=async()=>{
+  const p=A.provider,key=curKey();if(!key)return toast('API 키를 먼저 입력하세요.',true);
+  const b=$('btnModels');b.disabled=true;
+  try{let ids=[];
+    if(p==='claude'){const r=await fetch('https://api.anthropic.com/v1/models?limit=100',{headers:{'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message);ids=j.data.map(m=>m.id)}
+    if(p==='openai'){const r=await fetch('https://api.openai.com/v1/models',{headers:{authorization:'Bearer '+key}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message);ids=j.data.map(m=>m.id).filter(i=>/^(gpt|o\d|chatgpt)/.test(i)&&!/(audio|realtime|tts|image|transcribe|search)/.test(i)).sort().reverse()}
+    if(p==='gemini'){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':key}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message);ids=j.models.filter(m=>m.supportedGenerationMethods?.includes('generateContent')).map(m=>m.name.replace('models/',''))}
+    $('modelList').innerHTML=ids.map(m=>`<option value="${esc(m)}">`).join('');toast(`모델 ${ids.length}개를 불러왔습니다. 모델 칸을 눌러 고르세요.`);
+  }catch(e){toast('모델 목록을 불러오지 못했습니다: '+(e.message||e),true)}finally{b.disabled=false}
+};
+
+async function generate(only){
+  const d=draft();if(!d)return toast('먼저 학번을 선택하세요.',true);
+  const list=ACTS.filter(a=>(!only||a.k===only)&&d[a.k].mat.trim());
+  if(!list.length)return toast(only?'이 활동의 자료를 입력하세요.':'활동 자료를 하나 이상 입력하세요.',true);
+  const stu=A.current,btns=[$('btnGenAll'),...document.querySelectorAll('[data-gen]')];
+  btns.forEach(b=>b.disabled=true);const old=$('btnGenAll').textContent;$('btnGenAll').innerHTML='<span class="spin"></span>생성 중...';
+  list.forEach(a=>{if(A.current===stu)$('out-'+a.k).placeholder='생성 중...'});
+  const sys=systemPrompt();
+  const res=await Promise.allSettled(list.map(a=>callAI(sys,actPrompt(a.k,d)).then(t=>{d[a.k].out=t;if(A.current===stu){$('out-'+a.k).value=t;count(a.k)}save();return t})));
+  btns.forEach(b=>b.disabled=false);$('btnGenAll').textContent=old;ACTS.forEach(a=>$('out-'+a.k).placeholder='');
+  const errs=res.map((r,i)=>r.status==='rejected'?`${list[i].s}: ${r.reason?.message||r.reason}`:null).filter(Boolean);
+  if(errs.length)toast('생성 실패 — '+errs.join(' / ')+(/fetch/i.test(errs[0])?' (인터넷 연결·키를 확인하세요)':''),true);
+  else toast(`${list.map(a=>a.s).join('·')} 생성 완료`);
+  if(!only&&errs.length<list.length&&A.autoSave)await addRecord(stu);
+}
+$('btnGenAll').onclick=()=>generate();
+$('acts').addEventListener('click',async e=>{const g=e.target.closest('[data-gen]'),c=e.target.closest('[data-copy]');
+  if(g)generate(g.dataset.gen);
+  if(c){const d=draft();if(!d)return toast('먼저 학번을 선택하세요.',true);const t=manualPrompt(d,c.dataset.copy);if(!t)return toast('이 활동의 자료를 입력하세요.',true);copy(t)}});
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('프롬프트를 복사했습니다. AI 채팅창에 붙여넣으세요.')}catch{const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();toast('프롬프트를 복사했습니다.')}}
+$('btnCopyAll').onclick=()=>{const d=draft();if(!d)return toast('먼저 학번을 선택하세요.',true);const t=manualPrompt(d);if(!t)return toast('활동 자료를 하나 이상 입력하세요.',true);copy(t)};
+$('btnSplit').onclick=()=>{const d=draft();if(!d)return toast('먼저 학번을 선택하세요.',true);
+  const txt=$('pasteBack').value;const re=/^[ \t]*(?:(?:#{1,4}|\*\*|\[|【)[ \t]*(자율|진로|행발)[^\n]*|(자율|진로|행발)(?:활동)?[ \t]*[:：]?[ \t]*)$/gm;const marks=[...txt.matchAll(re)];
+  if(!marks.length){return toast('### 자율 / ### 진로 / ### 행발 제목을 찾지 못했습니다. 각 칸에 직접 붙여넣어도 됩니다.',true)}
+  let n=0;marks.forEach((m,i)=>{const body=txt.slice(m.index+m[0].length,marks[i+1]?.index??txt.length).trim().replace(/^\*\*|\*\*$/g,'');const k=ACTS.find(a=>a.s===(m[1]||m[2])).k;if(body){d[k].out=body;$('out-'+k).value=body;count(k);n++}});
+  save();$('pasteBack').value='';toast(`${n}개 영역을 칸에 넣었습니다.`+(A.autoSave?' 기록에 추가합니다.':''));if(A.autoSave&&n)addRecord(A.current)};
+
+/* ---------- 학생 명단 ---------- */
+function renderStudents(){
+  const s=A.students;
+  $('selNo').innerHTML=s.length?'<option value="">학번 선택</option>'+s.map(x=>`<option value="${esc(x.no)}">${esc(x.no)}  ${esc(x.name)}</option>`).join(''):'<option value="">명단을 먼저 올려 주세요</option>';
+  $('stuInfo').textContent=s.length?`${s.length}명 불러옴`:'학번·이름 두 열이 있는 파일';
+}
+$('selNo').onchange=e=>{A.current=e.target.value;save();showStudent()};
+function step(n){const s=A.students;if(!s.length)return;let i=s.findIndex(x=>x.no===A.current)+n;i=Math.max(0,Math.min(s.length-1,i<0&&n>0?0:i));A.current=s[i].no;save();showStudent()}
+$('prevStu').onclick=()=>step(-1);$('nextStu').onclick=()=>step(1);
+async function readSheet(file){
+  const buf=await file.arrayBuffer();
+  if(/\.csv$/i.test(file.name)){let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{t=new TextDecoder('euc-kr').decode(buf)}return XLSX.read(t.replace(/^\uFEFF/,''),{type:'string',raw:true})}
+  return XLSX.read(buf,{type:'array'});
+}
+$('stuFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!needXLSX())return;
+  try{const wb=await readSheet(f),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''});
+    let hi=rows.findIndex(r=>r.some(c=>/학\s*번/.test(c))),cn=0,cm=1,start=0;
+    if(hi>=0){const r=rows[hi].map(c=>String(c).replace(/\s/g,''));cn=r.findIndex(c=>/학번/.test(c));cm=r.findIndex(c=>/^(이름|성명|학생명|학생이름)$/.test(c));if(cm<0)cm=cn+1;start=hi+1}
+    const out=[],seen=new Set();
+    for(const r of rows.slice(start)){const no=String(r[cn]??'').trim(),name=String(r[cm]??'').trim();if(!no||!name||!/\d/.test(no)||seen.has(no))continue;seen.add(no);out.push({no,name})}
+    if(!out.length)return toast('학번·이름을 찾지 못했습니다. 첫 줄에 “학번”, “이름” 제목을 넣어 주세요.',true);
+    A.students=out;if(!out.some(x=>x.no===A.current))A.current='';save();renderStudents();showStudent();toast(`${out.length}명의 명단을 불러왔습니다.`);
+  }catch(err){toast('파일을 읽지 못했습니다: '+err.message,true)}};
+$('dlTemplate').onclick=e=>{e.preventDefault();if(!needXLSX())return;const ws=XLSX.utils.aoa_to_sheet([['학번','이름'],['10101','김가람'],['10102','이나래']]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'명단');XLSX.writeFile(wb,'학생명단_양식.xlsx')};
+
+/* ---------- 누적 기록 & 엑셀 ---------- */
+function renderRecords(){
+  const r=A.records;$('recCount').textContent=r.length?`${r.length}줄`:'';
+  $('recBody').innerHTML=r.length?r.map((x,i)=>`<tr><td data-l="#">${i+1}</td><td data-l="학번">${esc(x.no)}</td><td data-l="이름">${esc(x.name)}</td>${[['auto','자율'],['career','진로'],['behavior','행발']].map(([k,l])=>`<td class="txt" data-l="${l}"><div title="${esc(x[k])}">${esc(x[k])}</div></td>`).join('')}<td class="when" data-l="저장일시">${esc(x.at)}${x.synced===false?'<br><b style="color:var(--acc)">파일 미반영</b>':''}</td><td><button type="button" class="ghost x" data-del="${i}">삭제</button></td></tr>`).join(''):'<tr><td colspan="8" class="empty">아직 저장된 기록이 없습니다. 생성하면 여기에 한 줄씩 쌓입니다.</td></tr>';
+}
+const rowOf=x=>[x.no,x.name,x.auto,x.career,x.behavior,x.at];
+async function addRecord(stu){
+  const s=A.students.find(x=>x.no===stu),d=A.drafts[stu];
+  if(!s||!d)return toast('학생을 선택하세요.',true);
+  if(!ACTS.some(a=>d[a.k].out.trim()))return toast('저장할 생성 결과가 없습니다.',true);
+  const rec={no:s.no,name:s.name,auto:d.auto.out.trim(),career:d.career.out.trim(),behavior:d.behavior.out.trim(),at:now()};
+  A.records.push(rec);saveNow();renderRecords();
+  if(fileHandle){rec.synced=false;try{await appendToFile([rec]);rec.synced=true;toast(`${s.no} ${s.name} — 기록 ${A.records.length}번째 줄 추가, 연결된 엑셀 파일에도 저장했습니다.`)}catch(e){toast('기록은 추가했지만 엑셀 파일에 쓰지 못했습니다(엑셀에서 파일을 닫고 ‘미반영 기록 쓰기’를 누르세요): '+e.message,true)}saveNow();renderRecords();fileInfo()}
+  else toast(`${s.no} ${s.name} — 기록 ${A.records.length}번째 줄로 추가했습니다.`);
+}
+$('btnSave').onclick=()=>addRecord(A.current);
+$('recBody').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const i=+b.dataset.del,x=A.records[i];
+  if(confirm(`${i+1}번째 줄 (${x.no} ${x.name}, ${x.at}) 기록을 앱에서 삭제할까요?\n이미 연결된 엑셀 파일에 써진 내용은 지워지지 않습니다.`)){A.records.splice(i,1);saveNow();renderRecords()}});
+$('btnClearRec').onclick=()=>{if(A.records.length&&confirm(`앱의 누적 기록 ${A.records.length}줄을 모두 비울까요? 먼저 ‘엑셀 다운로드’로 받아 두는 것을 권합니다.`)){A.records=[];saveNow();renderRecords()}};
+function sheetFrom(aoa){const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:9},{wch:9},{wch:60},{wch:60},{wch:60},{wch:17}];return ws}
+$('btnDownload').onclick=()=>{if(!needXLSX())return;if(!A.records.length)return toast('저장된 기록이 없습니다.',true);
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheetFrom([HEAD,...A.records.map(rowOf)]),'생기부');XLSX.writeFile(wb,`생기부_누적_${today()}.xlsx`)};
+$('impFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!needXLSX())return;
+  try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),ws=wb.Sheets['생기부']||wb.Sheets[wb.SheetNames[0]];
+    const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''}).filter(r=>r.some(c=>String(c).trim()));
+    const body=String(rows[0]?.[0]).trim()==='학번'?rows.slice(1):rows;
+    if(!body.length)return toast('가져올 기록이 없습니다.',true);
+    if(!confirm(`${body.length}줄을 현재 기록 아래에 이어 붙일까요? (기존 기록은 그대로 유지됩니다)`))return;
+    body.forEach(r=>A.records.push({no:String(r[0]),name:String(r[1]),auto:String(r[2]),career:String(r[3]),behavior:String(r[4]),at:String(r[5]||'')}));
+    saveNow();renderRecords();toast(`${body.length}줄을 가져왔습니다.`)}catch(err){toast('엑셀을 읽지 못했습니다: '+err.message,true)}};
+
+/* 파일 연결 (Chrome/Edge: File System Access API) */
+let fileHandle=null;
+const idb=(mode,fn)=>new Promise((res,rej)=>{const o=indexedDB.open('sgb',1);o.onupgradeneeded=()=>o.result.createObjectStore('h');o.onerror=()=>rej(o.error);o.onsuccess=()=>{let tx,r;try{tx=o.result.transaction('h',mode);r=fn(tx.objectStore('h'))}catch(e){return rej(e)}tx.oncomplete=()=>res(r?.result);tx.onerror=()=>rej(tx.error)}});
+const hKey=()=>'file.'+acctId;
+async function loadHandle(){fileHandle=null;try{fileHandle=await idb('readonly',s=>s.get(hKey()))||null}catch{}fileInfo()}
+function fileInfo(){
+  const un=A?A.records.filter(r=>r.synced===false).length:0;
+  $('fileInfo').innerHTML=fileHandle?`연결됨: <b>${esc(fileHandle.name)}</b> ${un?`<button type="button" class="ghost x" id="btnSync">미반영 기록 ${un}줄 쓰기</button>`:''} <button type="button" class="ghost x" id="btnUnlink">연결 해제</button>`:('showSaveFilePicker' in window?'연결된 파일 없음':'이 브라우저는 파일 연결을 지원하지 않습니다 — ‘엑셀 다운로드’를 쓰세요');
+  $('btnLink').style.display=$('btnNewFile').style.display='showOpenFilePicker' in window?'':'none';
+}
+$('fileInfo').addEventListener('click',async e=>{
+  if(e.target.id==='btnUnlink'){fileHandle=null;try{await idb('readwrite',s=>s.delete(hKey()))}catch{}fileInfo()}
+  if(e.target.id==='btnSync'){const un=A.records.filter(r=>r.synced===false);try{await appendToFile(un);un.forEach(r=>r.synced=true);saveNow();renderRecords();fileInfo();toast(`${un.length}줄을 파일에 추가했습니다.`)}catch(err){toast('파일에 쓰지 못했습니다: '+err.message,true)}}
+});
+async function linkTo(h,isNew){fileHandle=h;try{await idb('readwrite',s=>s.put(h,hKey()))}catch{}await appendToFile([]);fileInfo();
+  toast(`‘${h.name}’에 연결했습니다. ${isNew?'':'기존 내용은 그대로 두고, '}기록을 추가할 때마다 이 파일 맨 아래에 한 줄씩 쌓입니다.`)}
+$('btnLink').onclick=async()=>{if(!needXLSX())return;
+  try{const [h]=await showOpenFilePicker({types:[{description:'Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}]});await linkTo(h,false)}
+  catch(e){if(e.name!=='AbortError')toast('파일을 연결하지 못했습니다: '+e.message,true)}};
+$('btnNewFile').onclick=async()=>{if(!needXLSX())return;
+  try{const h=await showSaveFilePicker({suggestedName:`생기부_누적_${today()}.xlsx`,types:[{description:'Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}]});
+    const w=await h.createWritable();await w.close();await linkTo(h,true)}
+  catch(e){if(e.name!=='AbortError')toast('파일을 만들지 못했습니다: '+e.message,true)}};
+async function appendToFile(recs){
+  if(!fileHandle)throw new Error('연결된 파일이 없습니다');
+  if((await fileHandle.queryPermission?.({mode:'readwrite'}))!=='granted'&&(await fileHandle.requestPermission?.({mode:'readwrite'}))!=='granted')throw new Error('파일 쓰기 권한이 없습니다');
+  const f=await fileHandle.getFile();let wb,aoa=[HEAD],name='생기부';
+  if(f.size>0){wb=XLSX.read(await f.arrayBuffer(),{type:'array'});name=wb.Sheets['생기부']?'생기부':wb.SheetNames[0];aoa=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:false,defval:''});if(!aoa.length)aoa=[HEAD]}
+  else wb=XLSX.utils.book_new();
+  aoa.push(...recs.map(rowOf));
+  const ws=sheetFrom(aoa);if(wb.Sheets[name])wb.Sheets[name]=ws;else XLSX.utils.book_append_sheet(wb,ws,name);
+  const out=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+  const w=await fileHandle.createWritable();await w.write(out);await w.close();
+}
+
+/* ---------- 백업 ---------- */
+$('btnExport').onclick=()=>{saveNow();const a=accounts.find(x=>x.id===acctId);download(JSON.stringify({app:'sgb',v:1,name:a.name,data:A},null,1),`생기부도우미_${a.name}_${today()}.json`,'application/json')};
+$('impAcct').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text());if(j.app!=='sgb'||!j.data)throw new Error('이 앱의 백업 파일이 아닙니다');
+    if(!confirm(`‘${j.name}’ 백업으로 현재 계정의 프롬프트·명단·기록을 바꿀까요?`))return;
+    A=fill(j.data,blankAcct());saveNow();loadUI();toast('복원했습니다.')}catch(err){toast('복원하지 못했습니다: '+err.message,true)}};
+
+/* ---------- 시작 ---------- */
+const sid=sessionStorage.getItem('sgb.session'),sa=accounts.find(a=>a.id===sid);
+if(sa)enter(sa);else showLogin();
+}
+</script>
+</body>
+</html>

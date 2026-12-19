@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>생기부 작성 도우미</title>
+<meta name="claude:search" content="고등학교 학교생활기록부(생기부) 특기사항 작성 도구. 학생 명단을 올려 학번을 고르고, 자율·진로·행동특성 활동 자료와 상·중·하 수준을 넣으면 Claude가 특기사항 초안을 써 준다. 결과는 학번·이름·자율·진로·행발 순으로 엑셀에 누적된다. 주황과 검정의 깔끔한 업무용 화면.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -78,6 +79,8 @@ summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px;display:fl
 .go .who{font-weight:900;font-size:18px;margin-right:auto}
 .go label{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500}
 .go input[type=checkbox]{width:20px;height:20px}
+html.inC .outclaude{display:none!important}html:not(.inC) .inclaude{display:none!important}
+.banner{background:var(--ink);color:var(--bg);padding:10px 20px;font-size:14px;text-align:center}
 .manual{display:none;background:var(--soft);border-radius:12px;padding:16px;gap:10px;margin-top:16px}
 .manual.on{display:grid}
 .manual a{color:var(--ink);font-weight:700}
@@ -111,6 +114,7 @@ td .x{min-height:34px;padding:0 10px;font-size:13px}
 </head>
 <body>
 
+<div class="banner" id="banner" style="display:none"></div>
 <header><div class="wrap">
   <h1>생기부 <b>작성</b> 도우미</h1>
   <div class="acct"><span id="acctName">로그인 필요</span><button id="btnSwitch" type="button">계정 바꾸기</button></div>
@@ -154,9 +158,10 @@ td .x{min-height:34px;padding:0 10px;font-size:13px}
       <div>
         <label>사용할 AI</label>
         <div class="seg" id="provSeg">
-          <input type="radio" name="prov" id="pv-claude" value="claude"><label for="pv-claude">Claude</label>
-          <input type="radio" name="prov" id="pv-openai" value="openai"><label for="pv-openai">ChatGPT</label>
-          <input type="radio" name="prov" id="pv-gemini" value="gemini"><label for="pv-gemini">Gemini</label>
+          <input type="radio" name="prov" id="pv-claudeapp" value="claudeapp"><label for="pv-claudeapp" class="inclaude">내 Claude 계정 (요금 없음)</label>
+          <input type="radio" name="prov" id="pv-claude" value="claude"><label for="pv-claude" class="outclaude">Claude API</label>
+          <input type="radio" name="prov" id="pv-openai" value="openai"><label for="pv-openai" class="outclaude">ChatGPT API</label>
+          <input type="radio" name="prov" id="pv-gemini" value="gemini"><label for="pv-gemini" class="outclaude">Gemini API</label>
           <input type="radio" name="prov" id="pv-manual" value="manual"><label for="pv-manual">API 없이 (복사·붙여넣기)</label>
         </div>
       </div>
@@ -171,6 +176,11 @@ td .x{min-height:34px;padding:0 10px;font-size:13px}
           <label style="display:flex;gap:8px;align-items:center;font-weight:500;margin-top:8px"><input type="checkbox" id="saveKey" style="width:20px;height:20px">이 브라우저에 키 저장 (공용 PC에서는 끄세요)</label>
           <p class="hint" id="keyHint"></p>
         </div>
+      </div>
+      <div id="appBox" style="display:none;gap:10px">
+        <div><label for="tier">글 품질</label><select id="tier"><option value="default">기본 (빠름)</option><option value="complex">고품질 (느림, 사용량 더 씀)</option></select></div>
+        <p class="hint" style="font-size:14px;margin:0">지금 이 앱을 보고 있는 사람의 Claude 계정으로 생성합니다. API 키가 필요 없고 따로 요금이 나가지 않으며, 각자의 Claude 구독 사용량 안에서 쓰입니다. 처음 생성할 때 Claude 사용 허용을 묻습니다.</p>
+        <p class="hint" id="appWarn" style="display:none;color:var(--acc);font-weight:700;margin:0"></p>
       </div>
       <div id="manualHint" class="hint" style="display:none;font-size:14px">API 키 없이 Claude·ChatGPT·Gemini 채팅 화면을 쓰는 방식입니다. 아래 <b>‘프롬프트 복사’</b>를 누른 뒤 채팅창에 붙여넣고, 받은 답을 다시 붙여넣으면 자율·진로·행발 칸에 자동으로 나뉘어 들어갑니다.</div>
       <p class="hint">학생 이름·학번은 AI에 보내지 않습니다. 활동 자료에도 실명·개인정보는 넣지 마세요.</p>
@@ -202,8 +212,9 @@ td .x{min-height:34px;padding:0 10px;font-size:13px}
   <h3 class="sec-h">누적 기록 <small id="recCount"></small></h3>
   <div class="recbar">
     <button type="button" class="pri" id="btnDownload">엑셀 다운로드</button>
-    <button type="button" id="btnLink">기존 엑셀 파일에 이어쓰기</button>
-    <button type="button" class="ghost" id="btnNewFile">새 엑셀 파일 만들어 연결</button>
+    <button type="button" class="ghost" id="btnCopyTable">표 복사 (엑셀에 붙여넣기)</button>
+    <button type="button" id="btnLink" class="outclaude">기존 엑셀 파일에 이어쓰기</button>
+    <button type="button" class="ghost outclaude" id="btnNewFile">새 엑셀 파일 만들어 연결</button>
     <label class="btnfile ghost" for="impFile" style="margin:0;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--line);border-radius:8px;cursor:pointer">엑셀에서 기록 가져오기<input type="file" id="impFile" accept=".xlsx,.xls" style="position:absolute;width:1px;height:1px;opacity:0"></label>
     <span class="fileinfo" id="fileInfo"></span>
   </div>
@@ -250,6 +261,8 @@ td .x{min-height:34px;padding:0 10px;font-size:13px}
   </details>
 </div></div>
 
+<div class="overlay" id="askBox"><div class="dialog"><p id="askMsg" style="margin:0;white-space:pre-line"></p><div class="row" style="justify-content:flex-end"><button type="button" class="ghost" id="askNo">취소</button><button type="button" class="pri" id="askYes">확인</button></div></div></div>
+<div class="overlay" id="loading"><div class="dialog"><h3><span class="spin"></span>불러오는 중</h3><p class="hint" style="margin:0">내 Claude 계정에 저장된 프롬프트와 기록을 불러오고 있습니다.</p></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -295,23 +308,49 @@ const HEAD=['학번','이름','자율활동','진로활동','행동특성 및 �
 /* ---------- 유틸 ---------- */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('브라우저 저장 공간에 저장하지 못했습니다: '+e.message,true)}}};
+const IN_CLAUDE=!!(window.claude&&typeof window.claude.use==='function');
+if(IN_CLAUDE)document.documentElement.classList.add('inC');
+const MEM={};let LS_OK=true;try{localStorage.setItem('sgb.t','1');localStorage.removeItem('sgb.t')}catch{LS_OK=false}
+const ss={get(k){try{return sessionStorage.getItem(k)}catch{return MEM['s:'+k]??null}},set(k,v){try{sessionStorage.setItem(k,v)}catch{MEM['s:'+k]=v}},del(k){try{sessionStorage.removeItem(k)}catch{delete MEM['s:'+k]}}};
+const ls={get(k,d){try{const v=LS_OK?localStorage.getItem(k):MEM[k];return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){const j=JSON.stringify(v);if(!LS_OK){MEM[k]=j;return}try{localStorage.setItem(k,j)}catch(e){toast('브라우저 저장 공간에 저장하지 못했습니다: '+e.message,true)}}};
+function banner(t){$('banner').textContent=t;$('banner').style.display=t?'block':'none'}
+function ask(msg,yes='확인'){return new Promise(res=>{$('askMsg').textContent=msg;$('askYes').textContent=yes;$('askBox').classList.add('on');$('askYes').focus();
+  const done=v=>{$('askBox').classList.remove('on');$('askYes').onclick=$('askNo').onclick=null;res(v)};$('askYes').onclick=()=>done(true);$('askNo').onclick=()=>done(false)})}
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let tt;function toast(m,err){const t=$('toast');t.textContent=m;t.className='toast on'+(err?' err':'');clearTimeout(tt);tt=setTimeout(()=>t.className='toast',err?6000:2600)}
 const neisBytes=s=>{let n=0;for(const ch of s){const c=ch.codePointAt(0);n+=ch==='\n'?2:c<128?1:3}return n};
 const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
 const today=()=>now().slice(0,10).replace(/-/g,'');
 async function sha(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sgb:'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{let h=5381;for(const c of 'sgb:'+s)h=(h*33^c.charCodeAt(0))>>>0;return 'w'+h}}
-function download(data,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+async function download(data,name,type){
+  if(IN_CLAUDE){const dl=await claude.use('downloads').catch(()=>null);
+    if(!dl){toast('이 화면에서는 파일을 내려받을 수 없습니다. ‘표 복사’로 엑셀에 붙여넣거나, 앱을 claude.ai에서 직접 여세요.',true);return false}
+    try{await dl.save({filename:name,data:data instanceof ArrayBuffer?new Blob([data]):data});return true}
+    catch(e){if(e?.code!=='declined')toast('파일을 저장하지 못했습니다 ('+(e?.code||e)+'). ‘표 복사’를 써 보세요.',true);return false}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return true}
+const XMIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const wbOut=wb=>XLSX.write(wb,{type:'array',bookType:'xlsx'});
 function needXLSX(){if(!window.XLSX){toast('엑셀 기능을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침하세요.',true);return false}return true}
 
 /* ---------- 계정 ---------- */
 let accounts=ls.get('sgb.accounts',[]);
 let A=null, acctId=null;
-function blankAcct(){return{prompts:{common:DEF.common,auto:DEF.auto,career:DEF.career,behavior:DEF.behavior},levels:{...DEF.lv},limits:Object.fromEntries(ACTS.map(a=>[a.k,a.lim])),provider:'claude',models:{...DEF.models},students:[],records:[],drafts:{},autoSave:true,current:''}}
+function blankAcct(){return{prompts:{common:DEF.common,auto:DEF.auto,career:DEF.career,behavior:DEF.behavior},levels:{...DEF.lv},limits:Object.fromEntries(ACTS.map(a=>[a.k,a.lim])),provider:IN_CLAUDE?'claudeapp':'claude',tier:'default',models:{...DEF.models},students:[],records:[],drafts:{},autoSave:true,current:''}}
 function fill(o,d){for(const k in d){if(o[k]==null)o[k]=d[k];else if(typeof d[k]==='object'&&!Array.isArray(d[k]))fill(o[k],d[k])}return o}
-let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,300)}
-function saveNow(){clearTimeout(saveT);if(acctId)ls.set('sgb.acct.'+acctId,A)}
-addEventListener('beforeunload',saveNow);
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,cloud?900:300)}
+let cloud=null; // {db,base,last:{},q:{}}
+const dkey=no=>'s'+String(no).replace(/[^A-Za-z0-9_\-~:@+]/g,'_');
+function cloudSet(path,obj){const j=JSON.stringify(obj);if(cloud.last[path]===j)return;cloud.last[path]=j;
+  cloud.q[path]=(cloud.q[path]||Promise.resolve()).then(()=>cloud.db.doc(path).set(JSON.parse(j))).catch(e=>{delete cloud.last[path];
+    toast(e?.code==='quota_exceeded'?'Claude 저장 공간이 가득 찼습니다. 오래된 기록을 엑셀로 받은 뒤 지워 주세요.':'Claude 계정에 저장하지 못했습니다 ('+(e?.code||e)+').',true)})}
+function cloudDel(path){delete cloud.last[path];cloud.q[path]=(cloud.q[path]||Promise.resolve()).then(()=>cloud.db.doc(path).delete()).catch(()=>{})}
+function saveNow(){clearTimeout(saveT);if(!A)return;
+  if(cloud){const {records,drafts,...st}=A;cloudSet(cloud.base+'/settings',st);
+    for(const [no,d] of Object.entries(drafts))cloudSet(cloud.base+'/settings/drafts/'+dkey(no),{no,d});
+    for(const r of records)cloudSet(cloud.base+'/settings/records/'+r.id,r);return}
+  if(acctId)ls.set('sgb.acct.'+acctId,A)}
+function delRecords(list){for(const r of list){const i=A.records.indexOf(r);if(i>=0)A.records.splice(i,1);if(cloud)cloudDel(cloud.base+'/settings/records/'+r.id)}saveNow();renderRecords()}
+addEventListener('beforeunload',saveNow);addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
 
 let pending=null;
 function showLogin(){
@@ -329,8 +368,27 @@ $('btnCreate').onclick=async()=>{const name=$('newName').value.trim();if(!name)r
   if(accounts.some(a=>a.name===name))return toast('같은 이름의 계정이 있습니다.',true);
   const a={id:'a'+Date.now().toString(36),name,pin:$('newPin').value?await sha($('newPin').value):''};
   accounts.push(a);ls.set('sgb.accounts',accounts);ls.set('sgb.acct.'+a.id,blankAcct());$('newName').value=$('newPin').value='';enter(a)};
-$('btnSwitch').onclick=()=>{saveNow();sessionStorage.removeItem('sgb.session');showLogin()};
-function enter(a){acctId=a.id;A=fill(ls.get('sgb.acct.'+a.id,null)||blankAcct(),blankAcct());sessionStorage.setItem('sgb.session',a.id);$('login').classList.remove('on');$('acctName').textContent=a.name;pending=null;loadUI();loadHandle()}
+$('btnSwitch').onclick=()=>{saveNow();ss.del('sgb.session');showLogin()};
+function prep(x){x=fill(x||blankAcct(),blankAcct());x.records.forEach(r=>{r.id||=rid();r.t||=Date.parse(String(r.at).replace(' ','T'))||0});
+  if(IN_CLAUDE&&/^(claude|openai|gemini)$/.test(x.provider))x.provider='claudeapp';if(!IN_CLAUDE&&x.provider==='claudeapp')x.provider='claude';return x}
+function enter(a){acctId=a.id;A=prep(ls.get('sgb.acct.'+a.id,null));ss.set('sgb.session',a.id);$('login').classList.remove('on');$('acctName').textContent=a.name;pending=null;loadUI();loadHandle()}
+let timedOut=false;
+async function cloudStart(){
+  const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+  const uid=db&&user?await user.id():null;if(!uid)return false;
+  const base='data/users/'+uid,st=db.doc(base+'/settings');
+  const [s1,dr,rc]=await Promise.all([st.get(),st.collection('drafts').get(),st.collection('records').get()]);
+  if(!s1.exists&&s1.metadata?.fromCache||timedOut)return false;
+  cloud={db,base,last:{},q:{}};
+  const x=s1.exists?{...s1.data()}:blankAcct();x.drafts={};x.records=[];
+  dr.docs.forEach(d=>{const v=d.data();if(v?.no!=null)x.drafts[v.no]=JSON.parse(JSON.stringify(v.d))});
+  rc.docs.forEach(d=>x.records.push(JSON.parse(JSON.stringify(d.data()))));x.records.sort((a,b)=>(a.t||0)-(b.t||0));
+  A=prep(x);
+  if(s1.exists)cloud.last[base+'/settings']=JSON.stringify((({records,drafts,...r})=>r)(A));
+  dr.docs.forEach(d=>{const v=d.data();cloud.last[base+'/settings/drafts/'+d.id]=JSON.stringify(v)});
+  rc.docs.forEach(d=>{cloud.last[base+'/settings/records/'+d.id]=JSON.stringify(d.data())});
+  acctId='cloud';$('acctName').textContent='내 Claude 계정에 저장 중';$('btnSwitch').style.display='none';
+  loadUI();return true}
 
 /* ---------- 활동 카드 ---------- */
 $('acts').innerHTML=ACTS.map(a=>`
@@ -378,6 +436,7 @@ document.addEventListener('change',e=>{if(!A)return;const t=e.target;
   if(/^lv-/.test(t.name)){const d=draft();if(d){d[t.name.slice(3)].lv=t.value;save()}}
   else if(t.name==='prov'){A.provider=t.value;providerUI();save()}
   else if(t.id==='autoSave'){A.autoSave=t.checked;save()}
+  else if(t.id==='tier'){A.tier=t.value;save()}
   else if(t.id==='saveKey'){if(t.checked)storeKey();else{const k=ls.get('sgb.keys.'+acctId,{});delete k[A.provider];ls.set('sgb.keys.'+acctId,k)}}
 });
 
@@ -388,11 +447,12 @@ const memKeys={};
 $('apiKey').addEventListener('input',()=>{memKeys[A.provider]=$('apiKey').value.trim()});
 function curKey(){return ($('apiKey').value||'').trim()}
 function providerUI(){
-  const p=A.provider,man=p==='manual';
-  $('apiBox').style.display=man?'none':'grid';$('manualHint').style.display=man?'block':'none';$('manualBox').classList.toggle('on',man);
+  const p=A.provider,man=p==='manual',app=p==='claudeapp';
+  $('appBox').style.display=app?'grid':'none';$('tier').value=A.tier||'default';
+  $('apiBox').style.display=man||app?'none':'grid';$('manualHint').style.display=man?'block':'none';$('manualBox').classList.toggle('on',man);
   $('btnGenAll').textContent=man?'붙여넣은 결과로 진행':'자율·진로·행발 생성';$('btnGenAll').style.display=man?'none':'';
   document.querySelectorAll('[data-gen]').forEach(b=>b.style.display=man?'none':'');
-  if(man)return;
+  if(man||app)return;
   const [lbl,ph,hint]=KEYINFO[p];$('apiKeyLbl').textContent=lbl;$('apiKey').placeholder=ph;$('keyHint').textContent=hint;
   $('model').value=A.models[p]||DEF.models[p];
   $('modelList').innerHTML=SUGGEST[p].map(m=>`<option value="${esc(m)}">`).join('');
@@ -430,7 +490,15 @@ ${list.map(a=>`### ${a.s}\n(본문)`).join('\n')}
 ${list.map(a=>'==========\n'+actPrompt(a.k,d)).join('\n\n')}`}
 
 /* ---------- AI 호출 ---------- */
-async function callAI(system,user){
+const SAMPLE_MSG={not_granted:'Claude 사용이 허용되지 않았습니다. 앱을 새로 열어 허용하거나 ‘API 없이 (복사·붙여넣기)’를 쓰세요.',sampling_disabled:'이 계정에서는 앱 안에서 Claude를 쓸 수 없습니다. ‘API 없이 (복사·붙여넣기)’를 쓰세요.',rate_limited:'Claude 사용량 한도에 닿았거나 요청이 너무 많습니다. 잠시 뒤 다시 시도하세요.',session_expired:'Claude에 다시 로그인한 뒤 시도하세요.',refused:'Claude가 이 요청을 거절했습니다. 자료 표현을 바꿔 보세요.',empty_completion:'답이 비어 있습니다. 자료를 조금 바꿔 다시 시도하세요.',prompt_too_large:'자료가 너무 깁니다. 줄여서 다시 시도하세요.',cancelled:'취소했습니다.'};
+async function callAI(system,user,onText){
+  if(A.provider==='claudeapp'){
+    const sample=await claude.use('sample');
+    if(!sample)throw new Error('이 화면에서는 Claude를 쓸 수 없습니다. ‘API 없이 (복사·붙여넣기)’를 쓰세요.');
+    try{const r=await sample(system+'\n\n'+user,{modelTier:A.tier||'default',cache:false,onText:onText?({text})=>onText(text):undefined});return r.text.trim()}
+    catch(e){const m=e?.code==='rate_limited'&&e.reason==='usage_limit'?'Claude 사용량 한도에 닿았습니다. 한도가 풀린 뒤 다시 시도하세요.':SAMPLE_MSG[e?.code]||('Claude 응답 오류 ('+(e?.code||e)+'). 다시 시도하세요.');
+      if(/not_granted|sampling_disabled/.test(e?.code)){$('appWarn').textContent=m;$('appWarn').style.display='block'}throw new Error(m)}
+  }
   const p=A.provider,key=curKey(),model=($('model').value||'').trim();
   if(!key)throw new Error('API 키를 입력하세요.');if(!model)throw new Error('모델을 입력하세요.');
   let r,j;
@@ -474,7 +542,7 @@ async function generate(only){
   btns.forEach(b=>b.disabled=true);const old=$('btnGenAll').textContent;$('btnGenAll').innerHTML='<span class="spin"></span>생성 중...';
   list.forEach(a=>{if(A.current===stu)$('out-'+a.k).placeholder='생성 중...'});
   const sys=systemPrompt();
-  const res=await Promise.allSettled(list.map(a=>callAI(sys,actPrompt(a.k,d)).then(t=>{d[a.k].out=t;if(A.current===stu){$('out-'+a.k).value=t;count(a.k)}save();return t})));
+  const res=await Promise.allSettled(list.map(a=>callAI(sys,actPrompt(a.k,d),t=>{if(A.current===stu){$('out-'+a.k).value=t;count(a.k)}}).then(t=>{d[a.k].out=t;if(A.current===stu){$('out-'+a.k).value=t;count(a.k)}save();return t})));
   btns.forEach(b=>b.disabled=false);$('btnGenAll').textContent=old;ACTS.forEach(a=>$('out-'+a.k).placeholder='');
   const errs=res.map((r,i)=>r.status==='rejected'?`${list[i].s}: ${r.reason?.message||r.reason}`:null).filter(Boolean);
   if(errs.length)toast('생성 실패 — '+errs.join(' / ')+(/fetch/i.test(errs[0])?' (인터넷 연결·키를 확인하세요)':''),true);
@@ -485,7 +553,7 @@ $('btnGenAll').onclick=()=>generate();
 $('acts').addEventListener('click',async e=>{const g=e.target.closest('[data-gen]'),c=e.target.closest('[data-copy]');
   if(g)generate(g.dataset.gen);
   if(c){const d=draft();if(!d)return toast('먼저 학번을 선택하세요.',true);const t=manualPrompt(d,c.dataset.copy);if(!t)return toast('이 활동의 자료를 입력하세요.',true);copy(t)}});
-async function copy(t){try{await navigator.clipboard.writeText(t);toast('프롬프트를 복사했습니다. AI 채팅창에 붙여넣으세요.')}catch{const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();toast('프롬프트를 복사했습니다.')}}
+async function copy(t,msg='프롬프트를 복사했습니다. AI 채팅창에 붙여넣으세요.'){try{await navigator.clipboard.writeText(t);toast(msg)}catch{const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();const ok=document.execCommand('copy');ta.remove();toast(ok?msg:'복사하지 못했습니다. 브라우저 권한을 확인하세요.',!ok)}}
 $('btnCopyAll').onclick=()=>{const d=draft();if(!d)return toast('먼저 학번을 선택하세요.',true);const t=manualPrompt(d);if(!t)return toast('활동 자료를 하나 이상 입력하세요.',true);copy(t)};
 $('btnSplit').onclick=()=>{const d=draft();if(!d)return toast('먼저 학번을 선택하세요.',true);
   const txt=$('pasteBack').value;const re=/^[ \t]*(?:(?:#{1,4}|\*\*|\[|【)[ \t]*(자율|진로|행발)[^\n]*|(자율|진로|행발)(?:활동)?[ \t]*[:：]?[ \t]*)$/gm;const marks=[...txt.matchAll(re)];
@@ -516,7 +584,7 @@ $('stuFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
     if(!out.length)return toast('학번·이름을 찾지 못했습니다. 첫 줄에 “학번”, “이름” 제목을 넣어 주세요.',true);
     A.students=out;if(!out.some(x=>x.no===A.current))A.current='';save();renderStudents();showStudent();toast(`${out.length}명의 명단을 불러왔습니다.`);
   }catch(err){toast('파일을 읽지 못했습니다: '+err.message,true)}};
-$('dlTemplate').onclick=e=>{e.preventDefault();if(!needXLSX())return;const ws=XLSX.utils.aoa_to_sheet([['학번','이름'],['10101','김가람'],['10102','이나래']]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'명단');XLSX.writeFile(wb,'학생명단_양식.xlsx')};
+$('dlTemplate').onclick=e=>{e.preventDefault();if(!needXLSX())return;const ws=XLSX.utils.aoa_to_sheet([['학번','이름'],['10101','김가람'],['10102','이나래']]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'명단');download(wbOut(wb),'학생명단_양식.xlsx',XMIME)};
 
 /* ---------- 누적 기록 & 엑셀 ---------- */
 function renderRecords(){
@@ -528,25 +596,28 @@ async function addRecord(stu){
   const s=A.students.find(x=>x.no===stu),d=A.drafts[stu];
   if(!s||!d)return toast('학생을 선택하세요.',true);
   if(!ACTS.some(a=>d[a.k].out.trim()))return toast('저장할 생성 결과가 없습니다.',true);
-  const rec={no:s.no,name:s.name,auto:d.auto.out.trim(),career:d.career.out.trim(),behavior:d.behavior.out.trim(),at:now()};
+  const rec={no:s.no,name:s.name,auto:d.auto.out.trim(),career:d.career.out.trim(),behavior:d.behavior.out.trim(),at:now(),t:Date.now(),id:rid()};
   A.records.push(rec);saveNow();renderRecords();
   if(fileHandle){rec.synced=false;try{await appendToFile([rec]);rec.synced=true;toast(`${s.no} ${s.name} — 기록 ${A.records.length}번째 줄 추가, 연결된 엑셀 파일에도 저장했습니다.`)}catch(e){toast('기록은 추가했지만 엑셀 파일에 쓰지 못했습니다(엑셀에서 파일을 닫고 ‘미반영 기록 쓰기’를 누르세요): '+e.message,true)}saveNow();renderRecords();fileInfo()}
   else toast(`${s.no} ${s.name} — 기록 ${A.records.length}번째 줄로 추가했습니다.`);
 }
 $('btnSave').onclick=()=>addRecord(A.current);
 $('recBody').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const i=+b.dataset.del,x=A.records[i];
-  if(confirm(`${i+1}번째 줄 (${x.no} ${x.name}, ${x.at}) 기록을 앱에서 삭제할까요?\n이미 연결된 엑셀 파일에 써진 내용은 지워지지 않습니다.`)){A.records.splice(i,1);saveNow();renderRecords()}});
-$('btnClearRec').onclick=()=>{if(A.records.length&&confirm(`앱의 누적 기록 ${A.records.length}줄을 모두 비울까요? 먼저 ‘엑셀 다운로드’로 받아 두는 것을 권합니다.`)){A.records=[];saveNow();renderRecords()}};
+  ask(`${i+1}번째 줄 (${x.no} ${x.name}, ${x.at}) 기록을 앱에서 삭제할까요?\n이미 내려받거나 연결된 엑셀 파일의 내용은 지워지지 않습니다.`,'삭제').then(ok=>{if(ok)delRecords([x])})});
+$('btnClearRec').onclick=async()=>{if(A.records.length&&await ask(`앱의 누적 기록 ${A.records.length}줄을 모두 비울까요? 먼저 ‘엑셀 다운로드’로 받아 두는 것을 권합니다.`,'모두 비우기'))delRecords([...A.records])};
 function sheetFrom(aoa){const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:9},{wch:9},{wch:60},{wch:60},{wch:60},{wch:17}];return ws}
 $('btnDownload').onclick=()=>{if(!needXLSX())return;if(!A.records.length)return toast('저장된 기록이 없습니다.',true);
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheetFrom([HEAD,...A.records.map(rowOf)]),'생기부');XLSX.writeFile(wb,`생기부_누적_${today()}.xlsx`)};
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheetFrom([HEAD,...A.records.map(rowOf)]),'생기부');download(wbOut(wb),`생기부_누적_${today()}.xlsx`,XMIME)};
+$('btnCopyTable').onclick=()=>{if(!A.records.length)return toast('저장된 기록이 없습니다.',true);
+  const cell=v=>{v=String(v??'');return /[\t\n"]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  copy([HEAD,...A.records.map(rowOf)].map(r=>r.map(cell).join('\t')).join('\r\n'),'표를 복사했습니다. 엑셀의 빈 시트 A1 칸에 붙여넣으세요(이어 쓰려면 마지막 줄 아래에 붙여넣고 제목 줄은 지우세요).')};
 $('impFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!needXLSX())return;
   try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),ws=wb.Sheets['생기부']||wb.Sheets[wb.SheetNames[0]];
     const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''}).filter(r=>r.some(c=>String(c).trim()));
     const body=String(rows[0]?.[0]).trim()==='학번'?rows.slice(1):rows;
     if(!body.length)return toast('가져올 기록이 없습니다.',true);
-    if(!confirm(`${body.length}줄을 현재 기록 아래에 이어 붙일까요? (기존 기록은 그대로 유지됩니다)`))return;
-    body.forEach(r=>A.records.push({no:String(r[0]),name:String(r[1]),auto:String(r[2]),career:String(r[3]),behavior:String(r[4]),at:String(r[5]||'')}));
+    if(!await ask(`${body.length}줄을 현재 기록 아래에 이어 붙일까요? (기존 기록은 그대로 유지됩니다)`,'가져오기'))return;
+    body.forEach((r,i)=>A.records.push({no:String(r[0]),name:String(r[1]),auto:String(r[2]),career:String(r[3]),behavior:String(r[4]),at:String(r[5]||''),t:Date.now()+i,id:rid()}));
     saveNow();renderRecords();toast(`${body.length}줄을 가져왔습니다.`)}catch(err){toast('엑셀을 읽지 못했습니다: '+err.message,true)}};
 
 /* 파일 연결 (Chrome/Edge: File System Access API) */
@@ -555,6 +626,7 @@ const idb=(mode,fn)=>new Promise((res,rej)=>{const o=indexedDB.open('sgb',1);o.o
 const hKey=()=>'file.'+acctId;
 async function loadHandle(){fileHandle=null;try{fileHandle=await idb('readonly',s=>s.get(hKey()))||null}catch{}fileInfo()}
 function fileInfo(){
+  if(IN_CLAUDE){$('fileInfo').textContent=cloud?'기록은 내 Claude 계정에 저장됩니다':'';return}
   const un=A?A.records.filter(r=>r.synced===false).length:0;
   $('fileInfo').innerHTML=fileHandle?`연결됨: <b>${esc(fileHandle.name)}</b> ${un?`<button type="button" class="ghost x" id="btnSync">미반영 기록 ${un}줄 쓰기</button>`:''} <button type="button" class="ghost x" id="btnUnlink">연결 해제</button>`:('showSaveFilePicker' in window?'연결된 파일 없음':'이 브라우저는 파일 연결을 지원하지 않습니다 — ‘엑셀 다운로드’를 쓰세요');
   $('btnLink').style.display=$('btnNewFile').style.display='showOpenFilePicker' in window?'':'none';
@@ -585,15 +657,20 @@ async function appendToFile(recs){
 }
 
 /* ---------- 백업 ---------- */
-$('btnExport').onclick=()=>{saveNow();const a=accounts.find(x=>x.id===acctId);download(JSON.stringify({app:'sgb',v:1,name:a.name,data:A},null,1),`생기부도우미_${a.name}_${today()}.json`,'application/json')};
+$('btnExport').onclick=()=>{saveNow();const a=cloud?{name:'Claude계정'}:accounts.find(x=>x.id===acctId);download(JSON.stringify({app:'sgb',v:1,name:a.name,data:A},null,1),`생기부도우미_${a.name}_${today()}.json`,'application/json')};
 $('impAcct').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const j=JSON.parse(await f.text());if(j.app!=='sgb'||!j.data)throw new Error('이 앱의 백업 파일이 아닙니다');
-    if(!confirm(`‘${j.name}’ 백업으로 현재 계정의 프롬프트·명단·기록을 바꿀까요?`))return;
-    A=fill(j.data,blankAcct());saveNow();loadUI();toast('복원했습니다.')}catch(err){toast('복원하지 못했습니다: '+err.message,true)}};
+    if(!await ask(`‘${j.name}’ 백업으로 현재 계정의 프롬프트·명단·기록을 바꿀까요?`,'복원'))return;
+    const old=A.records;A=prep(j.data);if(cloud)old.filter(r=>!A.records.some(x=>x.id===r.id)).forEach(r=>cloudDel(cloud.base+'/settings/records/'+r.id));saveNow();loadUI();toast('복원했습니다.')}catch(err){toast('복원하지 못했습니다: '+err.message,true)}};
 
 /* ---------- 시작 ---------- */
-const sid=sessionStorage.getItem('sgb.session'),sa=accounts.find(a=>a.id===sid);
-if(sa)enter(sa);else showLogin();
+function localStart(){
+  if(!LS_OK)banner('이 화면에서는 브라우저 저장을 쓸 수 없어 새로고침하면 내용이 사라집니다. 작업 후 ‘엑셀 다운로드’나 ‘표 복사’로 꼭 보관하세요.');
+  const sid=ss.get('sgb.session'),sa=accounts.find(a=>a.id===sid);if(sa)enter(sa);else showLogin()}
+if(IN_CLAUDE){$('loading').classList.add('on');
+  Promise.race([cloudStart().catch(()=>false),new Promise(r=>setTimeout(()=>{timedOut=true;r(false)},12000))]).then(ok=>{$('loading').classList.remove('on');
+    if(!ok){cloud=null;banner('이 화면에서는 Claude 계정 저장을 쓸 수 없어, 프롬프트와 기록을 이 브라우저에 저장합니다.'+(LS_OK?'':' (브라우저 저장도 막혀 있어 새로고침하면 사라집니다. 엑셀로 꼭 보관하세요.)'));localStart()}})}
+else localStart();
 }
 </script>
 </body>

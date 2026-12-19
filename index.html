@@ -59,9 +59,16 @@ section>.wrap>h3,.sec-h{font-size:22px;font-weight:900;margin-bottom:14px;displa
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row>input{flex:1 1 200px}
 .hint{font-size:13px;color:var(--mute);margin:4px 0 0}
-.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
 .card{border:1.5px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px;align-content:start;background:var(--bg)}
 .card h4{margin:0;font-size:20px;font-weight:900;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fold-h{cursor:pointer;user-select:none;-webkit-user-select:none}
+.fold-h::before,details>summary::before{content:'▾';display:inline-block;width:1.1em;flex:none;color:var(--mute)}
+.fold.folded>.fold-h::before,details:not([open])>summary::before{content:'▸'}
+.fold.folded>:not(.fold-h){display:none!important}
+.fold.folded>.fold-h{margin-bottom:0}
+.fold-h:hover{color:var(--acc)}
+.lbl{font-weight:700;font-size:14px;margin-bottom:6px}
 .drop{border:1.5px dashed var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:8px;background:var(--soft)}
 .drop.over{border-color:var(--acc);background:var(--bg)}
 .drop .pickf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;cursor:pointer;margin:0;font-weight:500}
@@ -152,11 +159,11 @@ td .x{min-height:34px;padding:0 10px;font-size:13px}
   </div>
 </div></div>
 
-<section><div class="wrap">
-  <h3 class="sec-h">공통 프롬프트 <small>모든 활동 생성에 공통으로 들어갑니다 · 계정에 자동 저장</small></h3>
+<section><div class="wrap fold" data-fold="s-common">
+  <h3 class="sec-h fold-h">공통 프롬프트 <small>모든 활동 생성에 공통으로 들어갑니다 · 계정에 자동 저장</small></h3>
   <div class="grid2">
-    <div>
-      <label for="pCommon">공통 지침</label>
+    <div class="fold" data-fold="common">
+      <label for="pCommon" class="fold-h">공통 지침</label>
       <textarea id="pCommon" rows="11"></textarea>
       <details>
         <summary>수준별 서술 기준 (상 · 중 · 하) 편집</summary>
@@ -167,10 +174,9 @@ td .x{min-height:34px;padding:0 10px;font-size:13px}
         </div>
       </details>
     </div>
-    <div class="ai">
-      <div>
-        <label>사용할 AI</label>
-        <div class="seg" id="provSeg">
+    <div class="ai fold" data-fold="ai">
+        <div class="lbl fold-h" style="margin:0">AI 설정</div>
+        <div><label>사용할 AI</label><div class="seg" id="provSeg">
           <input type="radio" name="prov" id="pv-claudeapp" value="claudeapp"><label for="pv-claudeapp" class="inclaude">내 Claude 계정 (요금 없음)</label>
           <input type="radio" name="prov" id="pv-claude" value="claude"><label for="pv-claude" class="outclaude">Claude API</label>
           <input type="radio" name="prov" id="pv-openai" value="openai"><label for="pv-openai" class="outclaude">ChatGPT API</label>
@@ -201,13 +207,13 @@ td .x{min-height:34px;padding:0 10px;font-size:13px}
   </div>
 </div></section>
 
-<section><div class="wrap">
-  <h3 class="sec-h">활동별 자료와 프롬프트 <small>자료나 파일이 있는 활동만 생성됩니다 · 첨부 파일은 생성에만 쓰이고 저장되지 않습니다(새로고침하면 다시 올려야 함)</small></h3>
+<section><div class="wrap fold" data-fold="s-acts">
+  <h3 class="sec-h fold-h">활동별 자료와 프롬프트 <small>자료나 파일이 있는 활동만 생성됩니다 · 첨부 파일은 생성에만 쓰이고 저장되지 않습니다(새로고침하면 다시 올려야 함)</small></h3>
   <div class="acts" id="acts"></div>
 
-  <div class="manual" id="manualBox">
-    <div class="row" style="justify-content:space-between">
-      <b>API 없이 쓰기</b>
+  <div class="manual" id="manualBox"><div class="fold" data-fold="manual" style="display:grid;gap:10px">
+    <div class="lbl fold-h" style="margin:0">API 없이 쓰기</div>
+    <div class="row" style="justify-content:flex-end">
       <span class="row" style="gap:14px;font-size:14px">
         <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude 열기</a>
         <a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT 열기</a>
@@ -218,11 +224,11 @@ td .x{min-height:34px;padding:0 10px;font-size:13px}
     <label for="pasteBack" style="margin:0">② AI의 답을 여기에 붙여넣기</label>
     <textarea id="pasteBack" rows="6" placeholder="### 자율&#10;...&#10;### 진로&#10;...&#10;### 행발&#10;..."></textarea>
     <div class="row"><button type="button" id="btnSplit">③ 칸에 나눠 넣기</button></div>
-  </div>
+  </div></div>
 </div></section>
 
-<section id="recSec"><div class="wrap">
-  <h3 class="sec-h">누적 기록 <small id="recCount"></small></h3>
+<section id="recSec"><div class="wrap fold" data-fold="s-rec">
+  <h3 class="sec-h fold-h">누적 기록 <small id="recCount"></small></h3>
   <div class="recbar">
     <button type="button" class="pri" id="btnDownload">엑셀 다운로드</button>
     <button type="button" class="ghost" id="btnCopyTable">표 복사 (엑셀에 붙여넣기)</button>
@@ -348,7 +354,7 @@ function needXLSX(){if(!window.XLSX){toast('엑셀 기능을 불러오지 못했
 /* ---------- 계정 ---------- */
 let accounts=ls.get('sgb.accounts',[]);
 let A=null, acctId=null;
-function blankAcct(){return{prompts:{common:DEF.common,auto:DEF.auto,career:DEF.career,behavior:DEF.behavior},levels:{...DEF.lv},limits:Object.fromEntries(ACTS.map(a=>[a.k,a.lim])),provider:IN_CLAUDE?'claudeapp':'claude',tier:'default',models:{...DEF.models},students:[],records:[],drafts:{},autoSave:true,current:''}}
+function blankAcct(){return{prompts:{common:DEF.common,auto:DEF.auto,career:DEF.career,behavior:DEF.behavior},levels:{...DEF.lv},limits:Object.fromEntries(ACTS.map(a=>[a.k,a.lim])),provider:IN_CLAUDE?'claudeapp':'claude',tier:'default',models:{...DEF.models},students:[],records:[],drafts:{},autoSave:true,current:'',folds:{}}}
 function fill(o,d){for(const k in d){if(o[k]==null)o[k]=d[k];else if(typeof d[k]==='object'&&!Array.isArray(d[k]))fill(o[k],d[k])}return o}
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,cloud?900:300)}
 let cloud=null; // {db,base,last:{},q:{}}
@@ -405,26 +411,33 @@ async function cloudStart(){
 
 /* ---------- 활동 카드 ---------- */
 $('acts').innerHTML=ACTS.map(a=>`
-<div class="card" id="card-${a.k}">
-  <h4>${a.t}<span>${a.s}</span></h4>
-  <div class="lv"><label>활동 수준</label><div class="seg">${['상','중','하'].map(l=>`<input type="radio" name="lv-${a.k}" id="lv-${a.k}-${l}" value="${l}"><label for="lv-${a.k}-${l}">${l}</label>`).join('')}</div></div>
-  <div><label for="mat-${a.k}">활동 자료</label><textarea id="mat-${a.k}" rows="6" placeholder="${esc(a.ph)}"></textarea></div>
+<div class="card fold" id="card-${a.k}" data-fold="c-${a.k}">
+  <h4 class="fold-h"><b style="flex:1">${a.t}</b><span>${a.s}</span></h4>
+  <div class="lv fold" data-fold="lv-${a.k}"><label class="fold-h">활동 수준</label><div class="seg">${['상','중','하'].map(l=>`<input type="radio" name="lv-${a.k}" id="lv-${a.k}-${l}" value="${l}"><label for="lv-${a.k}-${l}">${l}</label>`).join('')}</div></div>
+  <div class="fold" data-fold="mat-${a.k}"><label for="mat-${a.k}" class="fold-h">활동 자료</label><textarea id="mat-${a.k}" rows="6" placeholder="${esc(a.ph)}"></textarea></div>
+  <div class="fold" data-fold="file-${a.k}"><div class="lbl fold-h">활동 파일</div>
   <div class="drop" data-drop="${a.k}">
     <label class="pickf" for="file-${a.k}"><b>활동 파일 첨부</b><span>여기로 끌어다 놓아도 됩니다</span><input type="file" id="file-${a.k}" multiple accept=".pdf,.docx,.hwpx,.hwp,.txt,.md,.csv,.xlsx,.xls,.jpg,.jpeg,.png,.webp,.gif"></label>
     <ul class="flist" id="flist-${a.k}"></ul>
-  </div>
+  </div></div>
   <details><summary>${a.s} 프롬프트 (계정에 저장)</summary><textarea id="pr-${a.k}" rows="5" style="margin-top:6px"></textarea></details>
-  <div><label for="out-${a.k}">생성 결과 (직접 고칠 수 있음)</label><textarea id="out-${a.k}" class="out" rows="8"></textarea>
+  <div class="fold" data-fold="out-${a.k}"><label for="out-${a.k}" class="fold-h">생성 결과 (직접 고칠 수 있음)</label><textarea id="out-${a.k}" class="out" rows="8"></textarea>
     <div class="cnt"><span id="cnt-${a.k}"></span><span class="lim">최대 <input type="number" id="lim-${a.k}" min="50" max="3000" step="10"> 자</span></div></div>
   <div class="cardbtns"><button type="button" class="ghost" data-gen="${a.k}">${a.s}만 생성</button><button type="button" class="ghost" data-copy="${a.k}">프롬프트 복사</button></div>
 </div>`).join('');
+
+/* ---------- 칸 접기 ---------- */
+function applyFolds(){document.querySelectorAll('.fold').forEach(f=>{const on=!!A?.folds?.[f.dataset.fold],h=f.querySelector(':scope>.fold-h');f.classList.toggle('folded',on);if(h){h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded',String(!on));h.title=on?'눌러서 펼치기':'눌러서 접기'}})}
+function toggleFold(h){const f=h.parentElement;if(!A||!f?.classList.contains('fold'))return;A.folds??={};const k=f.dataset.fold;if(A.folds[k])delete A.folds[k];else A.folds[k]=true;applyFolds();save()}
+document.addEventListener('click',e=>{const h=e.target.closest('.fold-h');if(!h||e.target.closest('a,button,input,select,textarea'))return;e.preventDefault();toggleFold(h)});
+document.addEventListener('keydown',e=>{const h=e.target.closest?.('.fold-h');if(h&&e.target===h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleFold(h)}});
 
 function draft(){if(!A.current)return null;return A.drafts[A.current]??=Object.fromEntries(ACTS.map(a=>[a.k,{mat:'',lv:'중',out:''}]))}
 
 /* ---------- 활동 파일 (생성에만 쓰고 저장하지 않음) ---------- */
 const FILES={}; // FILES[학번][활동] = [{id,name,kind:'text'|'image',text,blob,status,err}]
 const files=(no,k)=>((FILES[no]??={})[k]??=[]);
-const LIBS={pdf:['https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js','https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'],docx:['https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js'],zip:['https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js']};
+const LIBS={pdf:['https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js','https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'],docx:['https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js'],zip:['https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'],pako:['https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako_inflate.min.js']};
 const loaded={};
 function loadScript(u){return loaded[u]??=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=u;sc.onload=res;sc.onerror=()=>{delete loaded[u];rej(new Error('읽기 도구를 불러오지 못했습니다(인터넷 연결 확인)'))};document.head.append(sc)})}
 async function lib(n){for(const u of LIBS[n])await loadScript(u)}
@@ -433,12 +446,12 @@ function decodeText(buf){try{return new TextDecoder('utf-8',{fatal:true}).decode
 function shrink(src){return new Promise((res,rej)=>{const img=new Image(),u=src instanceof Blob?URL.createObjectURL(src):null;img.onload=()=>{const sc=Math.min(1,1568/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);if(u)URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('사진을 변환하지 못했습니다')),'image/jpeg',.85)};img.onerror=()=>{if(u)URL.revokeObjectURL(u);rej(new Error('사진을 열지 못했습니다'))};img.src=u||src})}
 async function extract(f){
   const ext=(f.name.split('.').pop()||'').toLowerCase();
-  if(ext==='hwp')throw new Error('HWP는 읽을 수 없습니다. 한글에서 PDF나 HWPX로 저장해 올려 주세요');
   if(/^(jpe?g|png|webp|gif)$/.test(ext)||/^image\//.test(f.type))return [{kind:'image',blob:await shrink(f)}];
   const buf=await f.arrayBuffer();
   if(/^(txt|md|csv)$/.test(ext))return [{kind:'text',text:decodeText(buf)}];
   if(/^xlsx?$/.test(ext)){if(!needXLSX())throw new Error('엑셀 도구 없음');const wb=XLSX.read(buf,{type:'array'});return [{kind:'text',text:wb.SheetNames.map(n=>'['+n+']\n'+XLSX.utils.sheet_to_csv(wb.Sheets[n])).join('\n\n')}]}
   if(ext==='docx'){await lib('docx');return [{kind:'text',text:(await mammoth.extractRawText({arrayBuffer:buf})).value}]}
+  if(ext==='hwp')return [{kind:'text',text:await hwpText(buf)}];
   if(ext==='hwpx'){await lib('zip');const z=await JSZip.loadAsync(buf);const secs=Object.keys(z.files).filter(n=>/^Contents\/section\d+\.xml$/i.test(n)).sort((a,b)=>parseInt(a.match(/\d+/))-parseInt(b.match(/\d+/)));
     if(!secs.length)throw new Error('HWPX 내용을 찾지 못했습니다');let out=[];
     for(const n of secs){const x=await z.file(n).async('string');out.push(x.replace(/<\/hp:p>/g,'\n').replace(/<hp:t(?:\s[^>]*)?>([\s\S]*?)<\/hp:t>/g,'\u0001$1\u0002').replace(/<[^>]+>/g,'').replace(/[^\u0001\u0002\n]*\u0001([^\u0002]*)\u0002/g,'$1'))}
@@ -448,7 +461,32 @@ async function extract(f){
     if(t.replace(/\s/g,'').length>=30)return [{kind:'text',text:t}];
     const imgs=[];for(let i=1;i<=Math.min(pdf.numPages,MAXIMG);i++){const pg=await pdf.getPage(i),vp0=pg.getViewport({scale:1}),sc=Math.min(2,1568/Math.max(vp0.width,vp0.height)),vp=pg.getViewport({scale:sc}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;imgs.push({kind:'image',blob:await new Promise(r=>c.toBlob(r,'image/jpeg',.85)),page:i})}
     return imgs}
-  throw new Error('지원하지 않는 형식입니다 (PDF, 워드, HWPX, 엑셀, 텍스트, 사진 가능)')}
+  throw new Error('지원하지 않는 형식입니다 (PDF, 워드, 한글 HWP·HWPX, 엑셀, 텍스트, 사진 가능)')}
+/* 한글 HWP 5.x: OLE 복합 파일 → BodyText/SectionN 레코드의 문단 글자(HWPTAG_PARA_TEXT) */
+async function inflateRaw(u8){
+  if(typeof DecompressionStream==='function'){try{return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}catch{}}
+  await lib('pako');return pako.inflateRaw(u8)}
+async function hwpText(buf){
+  if(!needXLSX())throw new Error('읽기 도구 없음');
+  const u8=new Uint8Array(buf);
+  if(String.fromCharCode(...u8.slice(0,17))==='HWP Document File')throw new Error('아주 옛 한글 형식(HWP 3.0)입니다. 한글에서 다시 저장해 올려 주세요');
+  let cfb;try{cfb=XLSX.CFB.read(u8,{type:'array'})}catch{throw new Error('한글 파일을 열지 못했습니다. 파일이 손상되었는지 확인하세요')}
+  const get=n=>XLSX.CFB.find(cfb,n);
+  const head=get('FileHeader');if(!head)throw new Error('한글(HWP) 파일이 아닙니다');
+  const h=Uint8Array.from(head.content),prop=h[36]|h[37]<<8|h[38]<<16|h[39]<<24;
+  if(prop&2)throw new Error('암호가 걸린 한글 파일입니다. 암호를 풀고 다시 저장해 올려 주세요');
+  if(prop&4)throw new Error('배포용(읽기 전용) 한글 파일은 읽을 수 없습니다. PDF로 저장해 올려 주세요');
+  const comp=!!(prop&1),out=[];
+  for(let i=0;;i++){const e=get('/BodyText/Section'+i);if(!e)break;
+    let d=Uint8Array.from(e.content);if(comp)d=await inflateRaw(d);
+    const dv=new DataView(d.buffer,d.byteOffset,d.byteLength);let o=0;
+    while(o+4<=d.length){const hd=dv.getUint32(o,true);o+=4;const tag=hd&0x3ff;let size=hd>>>20;if(size===0xfff){size=dv.getUint32(o,true);o+=4}
+      if(tag===67){let t='';for(let j=o;j+1<o+size;j+=2){const c=dv.getUint16(j,true);
+          if(c<32){if(c===10||c===13)t+='\n';else if(c===9){t+='\t';j+=14}else if(c===30||c===31)t+=' ';else if(c>=1&&c<=23&&c!==10&&c!==13)j+=14}else t+=String.fromCharCode(c)}
+        out.push(t.replace(/\n+$/,''))}
+      o+=size}}
+  if(!out.length)throw new Error('한글 파일에서 본문을 찾지 못했습니다');
+  return out.join('\n')}
 async function addFiles(k,list){
   const no=A?.current;if(!no)return toast('먼저 학번을 선택하세요.',true);
   for(const f of list){const it={id:rid(),name:f.name,status:'읽는 중...'};files(no,k).push(it);renderFiles(k);
@@ -473,7 +511,7 @@ function loadUI(){
   $('pCommon').value=A.prompts.common;$('lvH').value=A.levels['상'];$('lvM').value=A.levels['중'];$('lvL').value=A.levels['하'];
   ACTS.forEach(a=>{$('pr-'+a.k).value=A.prompts[a.k];$('lim-'+a.k).value=A.limits[a.k]});
   $('pv-'+A.provider).checked=true;$('autoSave').checked=!!A.autoSave;
-  providerUI();renderStudents();showStudent();renderRecords();fileInfo();
+  providerUI();renderStudents();showStudent();renderRecords();fileInfo();applyFolds();
 }
 function showStudent(){
   const s=A.students.find(x=>x.no===A.current);
